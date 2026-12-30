@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Patchwork</title>
+<meta name="claude:search" content="Patchwork is a cozy quilting block puzzle game with an orange kitten called Purl. Drag fabric scraps onto an 8 by 8 quilt, fill rows and columns to stitch them, and collect buttons to finish levels. Earn thread spools to buy tools like a thimble to rotate scraps, scissors and a seam ripper, finish themed quilts, and unlock furniture for Purl's sewing room. There is also a shareable daily quilt. Similar to block puzzles like Woodoku with a decorate-your-room meta game.">
+<meta name="description" content="Stitch the quilt, one scrap at a time. A cozy block puzzle with a kitten, themed quilts and a daily challenge.">
+<meta name="theme-color" content="#24406b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#dfe9f5;--ink:#1d2b44;--soft:#52627c;--denim:#24406b;--coral:#ff6b5a;--gold:#f2b632;--cell:#eef3f9;
+--ff:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;--fd:"Baloo 2","Nunito",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);background-image:radial-gradient(rgba(36,64,107,.07) 1.2px,transparent 1.4px);background-size:14px 14px;color:var(--ink);font:16px/1.5 var(--ff);overflow-x:clip;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+h1,h2,h3{font-family:var(--fd);font-weight:800;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:16px;font-weight:800;min-height:48px;padding:12px 20px;transition:transform .18s cubic-bezier(.25,0,0,1),box-shadow .18s,background .18s}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button:active{transform:translateY(2px)}
+button:disabled{opacity:.45;cursor:default}
+.screen{max-width:560px;margin:0 auto;padding:16px 16px 28px;min-height:100%}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* fabrics */
+.f0{background-color:#2bb3a3;background-image:linear-gradient(90deg,rgba(255,255,255,.32) 50%,transparent 50%),linear-gradient(rgba(255,255,255,.32) 50%,transparent 50%);background-size:10px 10px}
+.f1{background-color:#ff7a5c;background-image:radial-gradient(rgba(255,255,255,.75) 22%,transparent 26%);background-size:9px 9px}
+.f2{background-color:#f2b632;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.4) 0 3px,transparent 3px 8px)}
+.f3{background-color:#3a5a9a;background-image:radial-gradient(rgba(255,255,255,.6) 14%,transparent 18%),radial-gradient(rgba(255,214,102,.8) 10%,transparent 14%);background-size:12px 12px,12px 12px;background-position:0 0,6px 6px}
+.f4{background-color:#86b884;background-image:linear-gradient(90deg,rgba(255,255,255,.25) 2px,transparent 2px),linear-gradient(rgba(255,255,255,.25) 2px,transparent 2px),linear-gradient(90deg,rgba(40,90,50,.18) 50%,transparent 50%);background-size:8px 8px,8px 8px,16px 16px}
+.f5{background-color:#f3a3b8;background-image:radial-gradient(#fff 16%,transparent 20%),radial-gradient(rgba(214,60,110,.45) 12%,transparent 16%);background-size:14px 14px,14px 14px;background-position:0 0,7px 7px}
+.f6{background-color:#8a5aa0;background-image:linear-gradient(45deg,rgba(255,255,255,.22) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.22) 75%),linear-gradient(45deg,rgba(255,255,255,.22) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.22) 75%);background-size:12px 12px;background-position:0 0,6px 6px}
+.f7{background-color:#d9643a;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.3) 0 2px,transparent 2px 7px),repeating-linear-gradient(90deg,rgba(120,30,10,.18) 0 2px,transparent 2px 7px)}
+.f8{background-color:#5cc6c0;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.4) 0 3px,transparent 3px 8px)}
+.f9{background-color:#f5d547;background-image:linear-gradient(90deg,rgba(255,255,255,.4) 50%,transparent 50%),linear-gradient(rgba(255,255,255,.4) 50%,transparent 50%);background-size:8px 8px}
+.f10{background-color:#a993d6;background-image:radial-gradient(rgba(255,255,255,.8) 20%,transparent 24%);background-size:10px 10px}
+.f11{background-color:#d6424e;background-image:linear-gradient(45deg,rgba(255,255,255,.3) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.3) 75%),linear-gradient(45deg,rgba(255,255,255,.3) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.3) 75%);background-size:10px 10px;background-position:0 0,5px 5px}
+.patch{position:relative;border-radius:6px}
+.patch::after{content:"";position:absolute;inset:3px;border:1.5px dashed rgba(255,255,255,.75);border-radius:4px;pointer-events:none}
+.bt{position:absolute;inset:22%;border-radius:50%;background:#fff6e0;box-shadow:0 2px 0 rgba(0,0,0,.25),inset 0 0 0 2px #c58b2a;z-index:1}
+.bt::before{content:"";position:absolute;inset:28%;background:radial-gradient(circle at 30% 30%,#8a5a14 18%,transparent 22%),radial-gradient(circle at 70% 30%,#8a5a14 18%,transparent 22%),radial-gradient(circle at 30% 70%,#8a5a14 18%,transparent 22%),radial-gradient(circle at 70% 70%,#8a5a14 18%,transparent 22%)}
+.spool{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:var(--denim)}
+.spool svg{width:20px;height:20px;flex:none}
+.chip{background:#fff;border-radius:999px;padding:6px 12px 6px 8px;box-shadow:0 3px 0 #b9c7da}
+
+/* kitten mascot */
+.kit{position:relative;user-select:none;-webkit-user-select:none}
+.kit svg{display:block;width:100%;height:auto;overflow:visible;cursor:pointer}
+.kit .tail{transform-box:fill-box;transform-origin:0% 100%;animation:wag 2.4s ease-in-out infinite}
+@keyframes wag{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(10deg)}}
+.kit .paw{transform-box:fill-box;transform-origin:30% 0%;animation:bat 3.2s ease-in-out infinite}
+@keyframes bat{0%,100%{transform:rotate(0)}5%{transform:rotate(-38deg)}12%{transform:rotate(0)}}
+.kit .yarn{animation:roll 3.2s ease-in-out infinite}
+@keyframes roll{0%,100%{transform:translateX(0)}8%{transform:translateX(4px)}50%{transform:translateX(46px)}}
+.kit .ball{transform-box:fill-box;transform-origin:center;animation:spin2 3.2s ease-in-out infinite}
+@keyframes spin2{0%,100%{transform:rotate(0)}50%{transform:rotate(300deg)}}
+.kit .eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.kit .pupils{animation:look 6s ease-in-out infinite}
+@keyframes look{0%,40%,100%{transform:translateX(0)}50%,62%{transform:translateX(3px)}72%,84%{transform:translateX(-2px)}}
+.kit .headg{transform-box:fill-box;transform-origin:50% 90%;animation:tilt 5s ease-in-out infinite}
+@keyframes tilt{0%,100%{transform:rotate(0)}30%{transform:rotate(-5deg)}60%{transform:rotate(3deg)}}
+.kit .heyes,.kit .smouth,.kit .sweat{display:none}
+.kit.happy .eyes{display:none}.kit.happy .heyes{display:inline}
+.kit .body-all{transform-box:fill-box;transform-origin:50% 100%}
+.kit.happy .body-all{animation:hop .55s cubic-bezier(.3,0,.3,1) 2}
+@keyframes hop{0%,100%{transform:translateY(0)}45%{transform:translateY(-16px)}}
+.kit.sad .mouth{display:none}.kit.sad .smouth{display:inline}.kit.sad .sweat{display:inline}
+.kit.sad .headg{animation:none;transform:rotate(8deg)}
+.kit.sad .paw,.kit.sad .yarn,.kit.sad .ball{animation-play-state:paused}
+.bubble{position:absolute;left:var(--bx,6%);bottom:92%;background:#fff;color:var(--denim);font-family:var(--fd);font-weight:800;font-size:1.05rem;padding:6px 14px;border-radius:16px;box-shadow:0 6px 16px rgba(36,64,107,.18);white-space:nowrap;pointer-events:none;animation:bub 1.8s forwards;z-index:4}
+.bubble::after{content:"";position:absolute;left:28px;bottom:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+@keyframes bub{0%{opacity:0;transform:translateY(8px) scale(.8)}12%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.kit *{animation:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.home .top{display:flex;justify-content:flex-end;padding-top:4px}
+.home .brand{text-align:center;padding:10px 0 4px}
+.home h1{font-size:clamp(3rem,13vw,4.4rem);color:var(--denim);letter-spacing:-1px}
+.home h1 span{display:inline-block;border-bottom:4px dashed var(--coral);padding-bottom:2px}
+.home .tag{color:var(--soft);font-weight:700;margin:10px 0 0;font-size:1.08rem}
+.hero-quilt{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:min(280px,72vw);margin:22px auto 0;padding:10px;background:var(--denim);border-radius:20px;box-shadow:0 18px 40px rgba(36,64,107,.3);transform:rotate(-3deg)}
+.hero-quilt .patch{aspect-ratio:1}
+.homekit{width:min(240px,62vw);margin:-60px auto 6px;position:relative;z-index:2;left:18%}
+.menu{display:grid;gap:12px}
+.menu button{width:100%;font-size:1.15rem;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}
+.menu small{font-weight:700;font-size:.85rem;opacity:.85;text-align:right}
+.b-main{background:var(--coral);color:#fff;box-shadow:0 6px 0 #d9483a}
+.b-main:hover{transform:translateY(-2px);box-shadow:0 8px 0 #d9483a}
+.b-alt{background:#fff;color:var(--denim);box-shadow:0 5px 0 #b9c7da}
+.b-alt:hover{transform:translateY(-2px)}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px;color:var(--soft);font-size:.85rem;font-weight:700}
+.foot button{min-height:40px;padding:8px 14px;background:transparent;color:var(--soft);border:2px solid #b9c7da;font-size:.85rem}
+.proto{margin-top:14px;font-size:.78rem;color:var(--soft);text-align:center}
+</style>
+<section class="screen home" id="home">
+  <div class="top"><span class="chip spool" id="homeSpools"></span></div>
+  <div class="brand">
+    <h1><span>Patchwork</span></h1>
+    <p class="tag">Stitch the quilt, one scrap at a time.</p>
+  </div>
+  <div class="hero-quilt" id="heroQuilt" aria-hidden="true"></div>
+  <div class="kit homekit" id="homeKit" role="img" aria-label="Purl the kitten playing with a ball of yarn"></div>
+  <div class="menu">
+    <button class="b-main" id="playBtn"><span id="playLabel">Play level 1</span><small id="playSub"></small></button>
+    <button class="b-alt" id="roomBtn"><span>Purl's room</span><small id="roomSub"></small></button>
+    <button class="b-alt" id="dailyBtn"><span>Daily quilt</span><small id="dailySub">Same scraps for everyone</small></button>
+    <button class="b-alt" id="shopBtn"><span>Sewing kit</span><small>Thimbles, scissors and more</small></button>
+  </div>
+  <div class="foot"><span>Drag scraps onto the quilt. Fill a row or column to stitch it.</span></div>
+  <div class="foot"><button id="sndBtn">Sound on</button><button id="resetBtn">Reset progress</button></div>
+  <p class="proto">Prototype. Ads are shown as placeholders.</p>
+</section>
+
+<style>
+.game{padding-top:10px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.bar button{min-height:44px;padding:8px 14px;background:#fff;color:var(--denim);box-shadow:0 4px 0 #b9c7da;font-size:.95rem}
+.bar .mid{flex:1;text-align:center}
+.bar h2{font-size:1.45rem;color:var(--denim)}
+.bar .theme{font-size:.8rem;font-weight:800;color:var(--soft)}
+.score{font-weight:800;color:var(--denim);background:#fff;border-radius:14px;padding:8px 12px;min-width:70px;text-align:center;font-size:.95rem}
+.goal{display:flex;align-items:center;justify-content:center;gap:7px;font-weight:800;color:var(--denim);margin:0 0 10px;min-height:28px;flex-wrap:wrap}
+.goal .gb{position:relative;width:22px;height:22px;display:inline-block}
+.goal .gb .bt{inset:0}
+.goal .gb.got .bt{opacity:.25}
+.goal .bump{animation:bump .4s}
+@keyframes bump{50%{transform:scale(1.35)}}
+.boardwrap{position:relative;width:min(92vw,430px,50vh);margin:0 auto;padding:10px;background:var(--denim);border-radius:22px;box-shadow:0 16px 36px rgba(36,64,107,.28)}
+.boardwrap::before{content:"";position:absolute;inset:4px;border:2px dashed rgba(255,255,255,.35);border-radius:18px;pointer-events:none}
+.board{position:relative;display:grid;grid-template-columns:repeat(8,1fr);gap:4px;touch-action:none}
+.cell{aspect-ratio:1;border-radius:6px}
+.cell:not(.patch){background:var(--cell);box-shadow:inset 0 2px 0 rgba(36,64,107,.08)}
+.cell.prev{background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 2px #fff}
+.cell.prevline{filter:brightness(1.15) saturate(1.15)}
+.ripping .cell.patch:not(.hasbt){cursor:pointer;animation:wob 1s ease-in-out infinite}
+@keyframes wob{50%{transform:rotate(-4deg) scale(.95)}}
+.cell.pop{animation:pop .42s forwards}
+@keyframes pop{30%{transform:scale(1.08)}100%{transform:scale(.2);opacity:0}}
+.cell.drop{animation:drop .22s}
+@keyframes drop{0%{transform:scale(1.12)}100%{transform:none}}
+.seam{position:absolute;border:0 dashed #fff;pointer-events:none;z-index:3}
+.seam.h{height:0;border-top-width:3px;left:0;width:0;animation:seamw .35s forwards}
+.seam.v{width:0;border-left-width:3px;top:0;height:0;animation:seamh .35s forwards}
+@keyframes seamw{to{width:100%}}@keyframes seamh{to{height:100%}}
+.float-msg{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-family:var(--fd);font-weight:800;font-size:1.8rem;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.25);pointer-events:none;z-index:5;animation:rise 1s forwards;white-space:nowrap}
+@keyframes rise{0%{opacity:0;transform:translate(-50%,-30%)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-110%)}}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:min(92vw,430px);margin:12px auto 0}
+.tool{position:relative;background:#fff;color:var(--denim);box-shadow:0 4px 0 #b9c7da;border-radius:14px;padding:6px 4px;min-height:58px;display:grid;justify-items:center;gap:0;font-size:.72rem}
+.tool svg{width:28px;height:28px}
+.tool .n{position:absolute;top:-7px;right:-4px;background:var(--coral);color:#fff;border-radius:999px;font-size:.72rem;min-width:22px;height:22px;display:grid;place-items:center;padding:0 5px;box-shadow:0 2px 0 #d9483a}
+.tool.zero .n{background:#b9c7da;box-shadow:none}
+.tool.on{background:var(--gold);box-shadow:0 4px 0 #c28d12;color:#3a2a00}
+.tray{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,.75fr);gap:8px;width:min(92vw,430px);margin:12px auto 0}
+.daily-mode .tray{grid-template-columns:repeat(3,minmax(0,1fr))}
+.daily-mode .tools,.daily-mode .pinslot{display:none}
+.slot{background:rgba(255,255,255,.65);border-radius:18px;display:grid;place-items:center;min-height:112px;touch-action:none;cursor:grab;border:2px solid transparent;position:relative}
+.slot.empty{cursor:default;background:rgba(255,255,255,.3)}
+.slot.nofit .piece{opacity:.35;filter:grayscale(.6)}
+.slot.held{opacity:.25}
+.slot.pick{border-color:var(--gold);animation:wob 1s ease-in-out infinite;cursor:pointer}
+.pinslot{background:rgba(255,255,255,.35);border:2px dashed #9fb2cc}
+.pinslot .pinlabel{position:absolute;bottom:6px;font-size:.68rem;font-weight:800;color:var(--soft)}
+.pinslot.empty svg{width:26px;opacity:.5}
+.piece{display:grid;gap:3px}
+.piece .patch{width:var(--s,20px);height:var(--s,20px)}
+.ghost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;display:grid;gap:4px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.3))}
+.counter{text-align:center;color:var(--soft);font-weight:800;margin:10px 0 0;font-size:.9rem;min-height:1.4em}
+.counter.hint{color:#8a5a00}
+.gamekit{width:min(170px,42vw);margin:18px auto 0;position:relative;left:-14%}
+</style>
+<section class="screen game" id="game" hidden>
+  <div class="bar">
+    <button id="backBtn" aria-label="Back to menu">Menu</button>
+    <div class="mid"><h2 id="gTitle">Level 1</h2><div class="theme" id="gTheme"></div></div>
+    <div class="score" id="score" aria-live="polite">0</div>
+  </div>
+  <p class="goal" id="goal" aria-live="polite"></p>
+  <div class="boardwrap"><div class="board" id="board"></div></div>
+  <div class="tools" id="tools"></div>
+  <div class="tray" id="tray"></div>
+  <p class="counter" id="counter" aria-live="polite"></p>
+  <div class="kit gamekit" id="gameKit" role="img" aria-label="Purl the kitten cheering you on"></div>
+</section>
+
+<style>
+.room h2{font-size:2.2rem;color:var(--denim);margin:8px 0 2px}
+.room .sub{color:var(--soft);font-weight:700;margin:0 0 14px}
+.room .back{background:#fff;color:var(--denim);box-shadow:0 4px 0 #b9c7da}
+.room .head{display:flex;justify-content:space-between;align-items:center}
+.scene{position:relative;border-radius:24px;overflow:hidden;box-shadow:0 16px 36px rgba(36,64,107,.22);background:#cfe3d6}
+.scene svg.roomsvg{display:block;width:100%;height:auto}
+.roomkit{position:absolute;width:27%;left:36%;bottom:5%}
+.roomkit .bubble{font-size:.9rem}
+.items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}
+.item{background:#fff;border-radius:14px;padding:10px 12px;font-weight:800;color:var(--denim);display:flex;gap:10px;align-items:center;font-size:.92rem}
+.item i{width:12px;height:12px;border-radius:50%;background:#2bb3a3;flex:none}
+.item.locked{background:rgba(255,255,255,.45);color:var(--soft)}
+.item.locked i{background:#b9c7da}
+.item small{display:block;font-weight:700;font-size:.75rem;color:var(--soft)}
+.qlist h3{font-size:1.4rem;color:var(--denim);margin:18px 0 10px}
+.qcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.qcard{background:#fff;border-radius:16px;padding:10px}
+.qcard b{display:block;color:var(--denim);font-size:.9rem;margin-top:6px}
+.qcard small{color:var(--soft);font-weight:700;font-size:.75rem}
+.mq{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:var(--denim);padding:5px;border-radius:10px}
+.mq div{aspect-ratio:1;border-radius:4px}
+.mq .e{border:1.5px dashed rgba(255,255,255,.4)}
+.mq .patch::after{inset:2px;border-width:1px}
+</style>
+<section class="screen room" id="room" hidden>
+  <div class="head"><button class="back" id="rBack">Menu</button><span class="chip spool" id="roomSpools"></span></div>
+  <h2>Purl's room</h2>
+  <p class="sub" id="rSub"></p>
+  <div class="scene" id="scene"></div>
+  <div class="items" id="items"></div>
+  <div class="qlist"><h3>Quilts</h3><div class="qcards" id="qcards"></div></div>
+</section>
+
+<style>
+.modal{position:fixed;inset:0;z-index:80;background:rgba(20,32,54,.55);display:grid;place-items:center;padding:20px;overflow-y:auto}
+.card{background:#fff;border-radius:26px;padding:24px 22px;max-width:390px;width:100%;text-align:center;box-shadow:0 30px 60px rgba(0,0,0,.3);animation:in .3s cubic-bezier(.25,0,0,1);margin:40px 0}
+@keyframes in{from{transform:translateY(20px) scale(.96);opacity:0}}
+.card h3{font-size:1.9rem;color:var(--denim);margin-bottom:8px}
+.card p{color:var(--soft);font-weight:700;margin:0 0 16px}
+.card .big{font-family:var(--fd);font-size:2.4rem;font-weight:800;color:var(--coral);line-height:1;margin:4px 0 12px}
+.card .acts{display:grid;gap:10px}
+.card .acts button.b-alt{box-shadow:0 5px 0 #c8d3e2;background:#eef3f9}
+.card .kitwin{width:140px;margin:-64px auto 2px}
+.card .mq{width:150px;margin:4px auto 12px}
+.card .mq.bigq{width:200px}
+.card .mq .new{animation:spin .7s cubic-bezier(.25,0,0,1)}
+@keyframes spin{from{transform:rotate(-90deg) scale(.2)}}
+.earn{display:inline-flex;align-items:center;gap:8px;background:#fff6e0;border-radius:999px;padding:8px 16px;font-weight:800;color:#8a5a00;margin-bottom:16px}
+.earn svg{width:22px;height:22px}
+.adph{border:2px dashed #b9c7da;border-radius:18px;padding:26px 14px;color:var(--soft);font-weight:800;margin-bottom:16px;background:repeating-linear-gradient(45deg,#f6f8fb 0 10px,#eef2f7 10px 20px)}
+.sharebox{background:#eef3f9;border-radius:14px;padding:12px;font-weight:700;font-size:.95rem;text-align:left;white-space:pre-wrap;margin-bottom:14px;color:var(--ink)}
+.shop{display:grid;gap:10px;margin-bottom:14px;text-align:left}
+.srow{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;background:#f3f6fa;border-radius:16px;padding:10px 12px}
+.srow svg{width:40px;height:40px}
+.srow b{color:var(--denim);display:block}
+.srow small{color:var(--soft);font-weight:700;font-size:.8rem;display:block;line-height:1.3}
+.srow button{min-height:44px;padding:8px 12px;background:var(--denim);color:#fff;font-size:.9rem;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+.srow button svg{width:18px;height:18px}
+.unlock{background:#eaf7f6;border-radius:16px;padding:12px;margin:0 0 16px;font-weight:800;color:#0e6e64}
+.unlock svg{display:block;width:100%;max-width:220px;margin:0 auto 6px;border-radius:12px}
+</style>
+<div class="modal" id="modal" hidden><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const N = 8, LEVELS_PER_QUILT = 6;
+const SHAPES = [
+  [[[0,0]],6],
+  [[[0,0],[0,1]],6],[[[0,0],[1,0]],6],
+  [[[0,0],[0,1],[0,2]],5],[[[0,0],[1,0],[2,0]],5],
+  [[[0,0],[1,0],[1,1]],4],[[[0,0],[0,1],[1,0]],4],[[[0,0],[0,1],[1,1]],4],[[[0,1],[1,0],[1,1]],4],
+  [[[0,0],[0,1],[1,0],[1,1]],5],
+  [[[0,0],[0,1],[0,2],[0,3]],3],[[[0,0],[1,0],[2,0],[3,0]],3],
+  [[[0,0],[0,1],[0,2],[1,1]],2],[[[0,1],[1,0],[1,1],[1,2]],2],[[[0,0],[1,0],[2,0],[1,1]],2],[[[0,1],[1,1],[2,1],[1,0]],2],
+  [[[0,1],[0,2],[1,0],[1,1]],2],[[[0,0],[0,1],[1,1],[1,2]],2],[[[0,0],[1,0],[1,1],[2,1]],2],[[[0,1],[1,1],[1,0],[2,0]],2],
+  [[[0,0],[1,0],[2,0],[2,1]],2],[[[0,0],[0,1],[0,2],[1,0]],2],[[[0,0],[0,1],[1,1],[2,1]],2],[[[0,2],[1,0],[1,1],[1,2]],2],
+  [[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]],1],[[[0,0],[0,1],[1,0],[1,1],[2,0],[2,1]],1]
+];
+const TOTALW = SHAPES.reduce((a,s)=>a+s[1],0);
+const DAILY_SCRAPS = 30, DAILY_EPOCH = new Date(2026,11,27), ALL_FABRICS=[0,1,2,3,4,5,6,7,8,9,10,11];
+const ITEMS = [
+  {k:"rug",name:"Cozy rug"},{k:"bed",name:"Cat bed"},{k:"window",name:"Window seat"},{k:"basket",name:"Yarn basket"},
+  {k:"plant",name:"Potted plant"},{k:"shelf",name:"Bookshelf"},{k:"lamp",name:"Reading lamp"},{k:"machine",name:"Sewing machine"}
+];
+const THEMES = [
+  {name:"First quilt",fab:[0,1,2,5]},{name:"Seaside gingham",fab:[0,3,8,10]},{name:"Autumn plaid",fab:[7,2,4,6]},{name:"Berry picnic",fab:[1,5,11,6]},
+  {name:"Lemonade stand",fab:[9,2,8,0]},{name:"Midnight stars",fab:[3,6,10,11]},{name:"Garden party",fab:[4,9,5,1]},{name:"Grand finale",fab:[11,3,9,8]}
+];
+const TOOLS = {
+  thimble:{name:"Thimble",many:"thimbles",act:"Turn",desc:"Turn a scrap a quarter turn.",price:8,hint:"Tap a scrap to turn it"},
+  scissors:{name:"Scissors",many:"scissors",act:"Snip",desc:"Snip a scrap down to a single square.",price:20,hint:"Tap a scrap to snip it down to one square"},
+  ripper:{name:"Seam ripper",many:"seam rippers",act:"Rip",desc:"Pull one patch off the quilt (not a button patch).",price:15,hint:"Tap a patch on the quilt to pull it off"},
+  pin:{name:"Pin cushion",many:"pins",act:"Pin",desc:"Pin a scrap to the side to use later.",price:12,hint:"Tap a scrap to pin it for later"}
+};
+const ICONS = {
+  thimble:`<svg viewBox="0 0 40 40"><path d="M11 34 L13 14 Q20 4 27 14 L29 34 Z" fill="#c9d3df" stroke="#52627c" stroke-width="2"/><rect x="9" y="32" width="22" height="5" rx="2.5" fill="#9fb0c4" stroke="#52627c" stroke-width="2"/><g fill="#52627c"><circle cx="17" cy="18" r="1.3"/><circle cx="23" cy="18" r="1.3"/><circle cx="20" cy="14" r="1.3"/><circle cx="16" cy="24" r="1.3"/><circle cx="20" cy="22" r="1.3"/><circle cx="24" cy="24" r="1.3"/><circle cx="18" cy="29" r="1.3"/><circle cx="22" cy="29" r="1.3"/></g></svg>`,
+  scissors:`<svg viewBox="0 0 40 40"><path d="M16 22 L34 6 M16 18 L34 34" stroke="#52627c" stroke-width="3.5" stroke-linecap="round"/><circle cx="11" cy="25" r="5.5" fill="none" stroke="#ff6b5a" stroke-width="3.5"/><circle cx="11" cy="15" r="5.5" fill="none" stroke="#ff6b5a" stroke-width="3.5"/><circle cx="19" cy="20" r="1.6" fill="#52627c"/></svg>`,
+  ripper:`<svg viewBox="0 0 40 40"><rect x="4" y="25" width="17" height="8" rx="4" transform="rotate(-40 12 29)" fill="#2bb3a3"/><path d="M17 23 L27 13" stroke="#52627c" stroke-width="3" stroke-linecap="round"/><path d="M27 13 L33 6 M27 13 L34 12" stroke="#52627c" stroke-width="2.6" stroke-linecap="round"/><circle cx="33.5" cy="11.5" r="2.2" fill="#ff6b5a"/></svg>`,
+  pin:`<svg viewBox="0 0 40 40"><ellipse cx="20" cy="27" rx="14" ry="8" fill="#ff6b5a"/><path d="M6 27 q14 -14 28 0" fill="#ff8a7a"/><path d="M14 20 L12 8 M20 19 L20 6 M26 20 L28 8" stroke="#52627c" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="8" r="2.6" fill="#f2b632"/><circle cx="20" cy="6" r="2.6" fill="#2bb3a3"/><circle cx="28" cy="8" r="2.6" fill="#8a5aa0"/></svg>`
+};
+const SPOOL=`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="4" rx="1.5" fill="#c98a4a"/><rect x="5" y="18" width="14" height="4" rx="1.5" fill="#c98a4a"/><rect x="7" y="6" width="10" height="12" fill="#ff6b5a"/><path d="M7 9 h10 M7 12 h10 M7 15 h10" stroke="#d9483a" stroke-width="1"/></svg>`;
+
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function pickShape(r){let x=r()*TOTALW;for(const s of SHAPES){x-=s[1];if(x<0)return s[0]}return SHAPES[0][0]}
+function todayNum(){const d=new Date();const t=new Date(d.getFullYear(),d.getMonth(),d.getDate());return Math.round((t-DAILY_EPOCH)/864e5)+1}
+const themeOf=level=>{const q=Math.floor((level-1)/LEVELS_PER_QUILT);const t=THEMES[q%THEMES.length];return{q,t,name:q>=THEMES.length?t.name+" encore":t.name,sq:(level-1)%LEVELS_PER_QUILT}};
+const quiltsDone=()=>Math.floor((save.level-1)/LEVELS_PER_QUILT);
+const sqFab=(t,i)=>t.fab[i%t.fab.length];
+const plural=(n,a,b)=>n+" "+(n===1?a:b);
+
+/* saved progress */
+let save={level:1,spools:20,tools:{thimble:3,scissors:1,ripper:1,pin:1},best:0,daily:{},sound:true};
+try{const s=JSON.parse(localStorage.getItem("patchwork-save")||"null");if(s&&typeof s==="object"){save={...save,...s,tools:{...save.tools,...(s.tools||{})}};delete save.quilt}}catch(e){}
+function persist(){try{localStorage.setItem("patchwork-save",JSON.stringify(save))}catch(e){}}
+
+/* sound */
+let actx=null;
+function tone(f1,f2,dur,type,vol){if(!save.sound)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;o.type=type||"sine";o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(vol||.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+dur+.02)}catch(e){}}
+const sPlace=()=>tone(520,380,.08,"triangle",.07);
+const sStitch=n=>{for(let i=0;i<4+n*2;i++)setTimeout(()=>tone(900+i*40,700+i*40,.05,"square",.025),i*45)};
+const sWin=()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,f*1.01,.18,"triangle",.08),i*120));
+const sTool=()=>{tone(660,990,.1,"sine",.06);setTimeout(()=>tone(990,1320,.1,"sine",.05),90)};
+
+/* game state */
+let G=null;
+function newLevel(n){
+  const r=mulberry(n*9973+17),{t}=themeOf(n),pal=t.fab;
+  const board=Array(N*N).fill(null);
+  const nb=Math.min(2+Math.floor(n/2),8), nf=Math.min(Math.floor(n*1.3),16);
+  const rowsUsed=new Set();let placed=0,guard=0;
+  while(placed<nb&&guard++<500){const i=Math.floor(r()*N*N),row=Math.floor(i/N);if(board[i]||(rowsUsed.has(row)&&rowsUsed.size<N))continue;board[i]={f:pal[Math.floor(r()*pal.length)],b:true};rowsUsed.add(row);placed++}
+  placed=0;guard=0;
+  while(placed<nf&&guard++<500){const i=Math.floor(r()*N*N);if(board[i])continue;board[i]={f:pal[Math.floor(r()*pal.length)],b:false};if(fullLines(board).length){board[i]=null;continue}placed++}
+  G={mode:"level",n,pal,board,tray:[null,null,null,null],score:0,need:nb,got:0,rescued:false,seams:0,combos:0,tool:null};
+  fillTray();
+}
+function newDaily(){
+  const num=todayNum(),r=mulberry(num*7919+3);
+  const queue=[];for(let i=0;i<DAILY_SCRAPS;i++)queue.push({s:pickShape(r),f:ALL_FABRICS[Math.floor(r()*12)]});
+  G={mode:"daily",num,pal:ALL_FABRICS,board:Array(N*N).fill(null),tray:[null,null,null,null],score:0,seams:0,combos:0,queue,used:0,tool:null};
+  fillTray();
+}
+function fits(board,shape,r0,c0){for(const[r,c]of shape){const rr=r0+r,cc=c0+c;if(rr<0||cc<0||rr>=N||cc>=N||board[rr*N+cc])return false}return true}
+function fitsAnywhere(board,shape){for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(fits(board,shape,r,c))return true;return false}
+function fullLines(board){const L=[];for(let r=0;r<N;r++){let ok=true;for(let c=0;c<N;c++)if(!board[r*N+c]){ok=false;break}if(ok)L.push(["r",r])}for(let c=0;c<N;c++){let ok=true;for(let r=0;r<N;r++)if(!board[r*N+c]){ok=false;break}if(ok)L.push(["c",c])}return L}
+const main3=()=>[0,1,2].map(i=>G.tray[i]);
+function fillTray(){
+  if(main3().some(Boolean))return;
+  if(G.mode==="daily"){for(let i=0;i<3;i++)G.tray[i]=G.used<G.queue.length?G.queue[G.used++]:null;return}
+  let best=null;
+  for(let t=0;t<30;t++){const set=[0,1,2].map(()=>({s:pickShape(Math.random),f:G.pal[Math.floor(Math.random()*G.pal.length)]}));best=set;if(set.some(p=>fitsAnywhere(G.board,p.s)))break}
+  for(let i=0;i<3;i++)G.tray[i]=best[i];
+}
+function shapeDims(s){let h=0,w=0;for(const[r,c]of s){h=Math.max(h,r+1);w=Math.max(w,c+1)}return[h,w]}
+function rotate(s){const[h]=shapeDims(s);return s.map(([r,c])=>[c,h-1-r])}
+
+/* rendering */
+const boardEl=$("board"),trayEl=$("tray"),toolsEl=$("tools");
+for(let i=0;i<N*N;i++){const d=document.createElement("div");d.className="cell";d.dataset.i=i;boardEl.appendChild(d)}
+const cells=[...boardEl.children];
+function renderBoard(){G.board.forEach((v,i)=>{const el=cells[i];el.className=v?`cell patch f${v.f}${v.b?" hasbt":""}`:"cell";el.innerHTML=v&&v.b?'<i class="bt"></i>':""})}
+function pieceHTML(p,size){
+  const[h,w]=shapeDims(p.s);const set=new Set(p.s.map(([r,c])=>r*10+c));let out=`<div class="piece" style="grid-template-columns:repeat(${w},${size}px);grid-template-rows:repeat(${h},${size}px);--s:${size}px">`;
+  for(let r=0;r<h;r++)for(let c=0;c<w;c++)out+=set.has(r*10+c)?`<div class="patch f${p.f}" style="grid-area:${r+1}/${c+1}"></div>`:"";
+  return out+"</div>";
+}
+function renderTray(){
+  const picking=G.tool&&G.tool!=="ripper";
+  trayEl.innerHTML=G.tray.map((p,i)=>{
+    const pin=i===3;const cls=pin?" pinslot":"";
+    if(!p)return `<div class="slot empty${cls}">${pin?ICONS.pin+'<span class="pinlabel">Pinned</span>':""}</div>`;
+    const[h,w]=shapeDims(p.s);const room=pin?70:90;const sz=Math.min(20,Math.floor(room/Math.max(h,w,3)));
+    const nf=!fitsAnywhere(G.board,p.s);const pick=picking&&!(pin&&G.tool==="pin");
+    return `<div class="slot${cls}${nf?" nofit":""}${pick?" pick":""}" data-i="${i}" role="button" aria-label="${pin?"Pinned scrap":"Fabric scrap "+(i+1)}">${pieceHTML(p,sz)}${pin?'<span class="pinlabel">Pinned</span>':""}</div>`}).join("");
+}
+function renderTools(){
+  toolsEl.innerHTML=Object.keys(TOOLS).map(k=>{const n=save.tools[k]||0;return `<button class="tool${n?"":" zero"}${G.tool===k?" on":""}" data-t="${k}" aria-label="${TOOLS[k].name}, ${n} left">${ICONS[k]}<span>${TOOLS[k].act}</span><b class="n">${n}</b></button>`}).join("");
+  boardEl.classList.toggle("ripping",G.tool==="ripper");
+}
+function renderHUD(){
+  $("score").textContent=G.score;
+  $("game").classList.toggle("daily-mode",G.mode==="daily");
+  if(G.mode==="level"){
+    const th=themeOf(G.n);
+    $("gTitle").textContent="Level "+G.n;$("gTheme").textContent=`${th.name}, square ${th.sq+1} of ${LEVELS_PER_QUILT}`;
+    let g="";for(let i=0;i<G.need;i++)g+=`<span class="gb${i<G.got?" got":""}"><i class="bt"></i></span>`;
+    $("goal").innerHTML=`<span>Buttons</span>${g}`;
+  }else{
+    $("gTitle").textContent="Daily quilt #"+G.num;$("gTheme").textContent="Same scraps for everyone today";
+    $("goal").innerHTML=`<span>${plural(G.seams,"seam","seams")} stitched</span>`;
+  }
+  const c=$("counter");
+  if(G.tool){c.textContent=TOOLS[G.tool].hint+". Tap the tool again to cancel.";c.classList.add("hint")}
+  else{c.classList.remove("hint");c.textContent=G.mode==="level"?`${G.got} of ${G.need} buttons collected`:`${G.queue.length-G.used+main3().filter(Boolean).length} of ${DAILY_SCRAPS} scraps left`}
+}
+function renderAll(){renderBoard();renderTray();renderTools();renderHUD();const k=$("gameKit");if(k&&G&&!G.done&&k.classList.contains("sad")&&G.tray.some(p=>p&&fitsAnywhere(G.board,p.s)))k.classList.remove("sad")}
+function spoolHTML(n){return `${SPOOL}<span>${n}</span>`}
+
+/* tools */
+toolsEl.addEventListener("click",e=>{
+  const b=e.target.closest(".tool");if(!b||!G||G.done||busy)return;const k=b.dataset.t;
+  if(G.tool===k){G.tool=null;renderAll();return}
+  if(!(save.tools[k]>0))return buyPrompt(k);
+  if(k==="pin"&&G.tray[3]){kitSay("gameKit","The pin cushion is full!","sad");return}
+  G.tool=k;renderAll();
+});
+function useTool(k){save.tools[k]--;persist();G.tool=null;sTool()}
+function applyTrayTool(i){
+  const p=G.tray[i];if(!p)return;const k=G.tool;
+  if(k==="thimble"){p.s=rotate(p.s);useTool(k);kitSay("gameKit","Round it goes!","happy")}
+  else if(k==="scissors"){if(p.s.length===1)return kitSay("gameKit","That one's already tiny!");G.tray[i]={s:[[0,0]],f:p.f};useTool(k);kitSay("gameKit","Snip snip!","happy")}
+  else if(k==="pin"){if(i===3)return;G.tray[3]=p;G.tray[i]=null;useTool(k);kitSay("gameKit","Pinned for later!","happy");fillTray()}
+  renderAll();snap();checkStuck();
+}
+boardEl.addEventListener("click",e=>{
+  if(!G||G.tool!=="ripper"||busy)return;const c=e.target.closest(".cell");if(!c)return;const i=+c.dataset.i,v=G.board[i];
+  if(!v)return;if(v.b)return kitSay("gameKit","Keep the buttons!","sad");
+  G.board[i]=null;useTool("ripper");kitSay("gameKit","Rrrip!","happy");renderAll();snap();
+});
+
+/* drag and drop */
+let drag=null;
+function cellSize(){return cells[0].getBoundingClientRect().width}
+trayEl.addEventListener("pointerdown",e=>{
+  const slot=e.target.closest(".slot");if(!slot||slot.classList.contains("empty")||!$("modal").hidden||!G||G.done||busy)return;
+  e.preventDefault();const i=+slot.dataset.i,p=G.tray[i];if(!p)return;
+  if(G.tool&&G.tool!=="ripper"){applyTrayTool(i);return}
+  const cs=cellSize();const ghost=document.createElement("div");ghost.className="ghost";
+  const[h,w]=shapeDims(p.s);ghost.style.gridTemplateColumns=`repeat(${w},${cs}px)`;ghost.style.gridTemplateRows=`repeat(${h},${cs}px)`;
+  const set=new Set(p.s.map(([r,c])=>r*10+c));for(let r=0;r<h;r++)for(let c=0;c<w;c++)if(set.has(r*10+c)){const d=document.createElement("div");d.className=`patch f${p.f}`;d.style.gridArea=`${r+1}/${c+1}`;ghost.appendChild(d)}
+  document.body.appendChild(ghost);slot.classList.add("held");
+  const W=w*cs+(w-1)*4,H=h*cs+(h-1)*4;
+  drag={i,p,ghost,slot,W,H,cs,lift:e.pointerType==="mouse"?H/2:H+28,anchor:null,id:e.pointerId};
+  moveGhost(e.clientX,e.clientY);
+});
+function moveGhost(x,y){
+  const d=drag;const left=x-d.W/2,top=y-d.lift;d.ghost.style.transform=`translate(${left}px,${top}px)`;
+  const b=cells[0].getBoundingClientRect(),step=d.cs+4;
+  const c0=Math.round((left-b.left)/step),r0=Math.round((top-b.top)/step);
+  clearPreview();
+  if(fits(G.board,d.p.s,r0,c0)){d.anchor=[r0,c0];const tmp=G.board.slice();for(const[r,c]of d.p.s){cells[(r0+r)*N+c0+c].classList.add("prev");tmp[(r0+r)*N+c0+c]={f:d.p.f}}
+    for(const[k,v]of fullLines(tmp))for(let j=0;j<N;j++){const idx=k==="r"?v*N+j:j*N+v;if(G.board[idx])cells[idx].classList.add("prevline")}}
+  else d.anchor=null;
+}
+function clearPreview(){cells.forEach(c=>c.classList.remove("prev","prevline"))}
+window.addEventListener("pointermove",e=>{if(drag&&e.pointerId===drag.id){e.preventDefault();moveGhost(e.clientX,e.clientY)}},{passive:false});
+window.addEventListener("pointerup",e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;d.ghost.remove();clearPreview();d.slot.classList.remove("held");if(d.anchor)place(d.i,d.anchor[0],d.anchor[1])});
+window.addEventListener("pointercancel",()=>{if(!drag)return;drag.ghost.remove();drag.slot.classList.remove("held");clearPreview();drag=null});
+
+let busy=false;
+const KIT_STITCH=["Purrfect!","Meow!","Sew good!","Paw-some!","Nice stitch!"];
+function place(ti,r0,c0){
+  if(busy||G.done)return;const p=G.tray[ti];if(!p)return;
+  const placedIdx=[];for(const[r,c]of p.s){const i=(r0+r)*N+c0+c;G.board[i]={f:p.f,b:false};placedIdx.push(i)}
+  G.tray[ti]=null;G.score+=p.s.length;sPlace();
+  renderBoard();placedIdx.forEach(i=>cells[i].classList.add("drop"));
+  const lines=fullLines(G.board);
+  if(lines.length){
+    busy=true;const clear=new Set();
+    for(const[k,v]of lines)for(let j=0;j<N;j++)clear.add(k==="r"?v*N+j:j*N+v);
+    let btn=0;clear.forEach(i=>{if(G.board[i]&&G.board[i].b)btn++});
+    const bonus=lines.length*10*lines.length;G.score+=bonus;G.seams+=lines.length;if(lines.length>1)G.combos++;
+    if(G.mode==="level")G.got=Math.min(G.need,G.got+btn);
+    const cs=cellSize();
+    for(const[k,v]of lines){const s=document.createElement("div");if(k==="r"){s.className="seam h";s.style.top=(v*(cs+4)+cs/2-1.5)+"px"}else{s.className="seam v";s.style.left=(v*(cs+4)+cs/2-1.5)+"px"}boardEl.appendChild(s);setTimeout(()=>s.remove(),700)}
+    sStitch(lines.length);
+    kitSay("gameKit",lines.length>1?`Wow, ${lines.length} seams!`:(btn?"A button!":KIT_STITCH[Math.floor(Math.random()*KIT_STITCH.length)]),"happy");
+    const msg=document.createElement("div");msg.className="float-msg";msg.textContent=lines.length>1?`${lines.length} seams! +${bonus}`:`Stitched! +${bonus}`;boardEl.appendChild(msg);setTimeout(()=>msg.remove(),1000);
+    setTimeout(()=>clear.forEach(i=>cells[i].classList.add("pop")),300);
+    setTimeout(()=>{clear.forEach(i=>G.board[i]=null);busy=false;after(btn>0)},740);
+  }else after(false);
+  renderHUD();
+}
+function after(gotButton){
+  fillTray();renderAll();snap();
+  if(gotButton)document.querySelectorAll(".gb").forEach(e=>e.classList.add("bump"));
+  if(G.mode==="level"&&G.got>=G.need){G.done=true;return setTimeout(levelWon,350)}
+  checkStuck();
+}
+function checkStuck(){
+  const live=G.tray.filter(Boolean);
+  if(!live.length&&G.mode==="daily"){G.done=true;return setTimeout(dailyDone,300)}
+  if(live.length&&!live.some(p=>fitsAnywhere(G.board,p.s))){if(G.mode==="daily")G.done=true;setTimeout(stuck,350)}
+}
+
+/* modals */
+function modal(html){$("card").innerHTML=html;$("modal").hidden=false;mountKits()}
+function closeModal(){$("modal").hidden=true}
+function miniQuilt(t,filled,newIdx,big){let h=`<div class="mq${big?" bigq":""}">`;for(let i=0;i<LEVELS_PER_QUILT;i++)h+=i<filled?`<div class="patch f${sqFab(t,i)}${i===newIdx?" new":""}"></div>`:`<div class="e"></div>`;return h+"</div>"}
+function levelWon(){
+  sWin();const th=themeOf(G.n);
+  const earned=10+G.seams*2+G.combos*5;
+  save.level=G.n+1;save.spools+=earned;save.best=Math.max(save.best,G.score);persist();
+  const finished=th.sq===LEVELS_PER_QUILT-1;
+  if(finished){
+    const item=ITEMS[th.q];
+    const extra=item?"":`<p>Purl's room is all set, so here are 40 bonus spools.</p>`;if(!item){save.spools+=40;persist()}
+    modal(`<div class="kit kitwin happy">${kittenSVG()}</div><h3>Quilt finished!</h3>${miniQuilt(th.t,LEVELS_PER_QUILT,-1,true)}<p>${th.name} is all sewn up.</p>${item?`<div class="unlock">${roomSVG([item.k],true)}New for Purl's room: ${item.name}</div>`:extra}<div class="earn">${SPOOL}+${earned} spools</div><div class="acts"><button class="b-main" id="mRoom">See Purl's room</button><button class="b-alt" id="mNext">Next level</button></div>`);
+    $("mRoom").onclick=()=>{closeModal();G=null;snap();show("room",true)};
+  }else{
+    modal(`<div class="kit kitwin happy">${kittenSVG()}</div><h3>Level ${G.n} stitched!</h3>${miniQuilt(th.t,th.sq+1,th.sq)}<p>${th.name}: ${th.sq+1} of ${LEVELS_PER_QUILT} squares sewn.</p><div class="earn">${SPOOL}+${earned} spools</div><div class="acts"><button class="b-main" id="mNext">Next level</button><button class="b-alt" id="mRoom">Purl's room</button></div>`);
+    $("mRoom").onclick=()=>{closeModal();G=null;snap();show("room")};
+  }
+  const n=G.n;$("mNext").onclick=()=>{closeModal();if(n%3===0)adBreak(()=>startLevel(n+1));else startLevel(n+1)};
+  snap();
+}
+function stuck(){
+  kitSay("gameKit","Oh no, no room...","sad",0);
+  if(G.mode==="daily")return dailyDone(true);
+  const haveTool=Object.values(save.tools).some(n=>n>0);const can=!G.rescued;
+  modal(`<h3>Out of room</h3><p>None of your scraps fit on the quilt.${haveTool?" A tool from your sewing kit might help.":""}</p><div class="acts">${haveTool?'<button class="b-main" id="mTool">Use a tool</button>':""}${can?`<button class="${haveTool?"b-alt":"b-main"}" id="mAd">Watch an ad for fresh scraps</button>`:""}<button class="b-alt" id="mRetry">Try the level again</button></div>`);
+  if(haveTool)$("mTool").onclick=()=>{closeModal();kitSay("gameKit","Pick a tool!","happy")};
+  if(can)$("mAd").onclick=()=>{closeModal();rewarded("Claim fresh scraps",()=>{G.rescued=true;for(let i=0;i<3;i++)G.tray[i]=null;G.tray[0]={s:[[0,0]],f:G.pal[0]};G.tray[1]={s:[[0,0]],f:G.pal[1]};G.tray[2]={s:[[0,0],[0,1]],f:G.pal[2]};renderAll();snap()})};
+  $("mRetry").onclick=()=>{closeModal();startLevel(G.n)};
+}
+function adBreak(next){
+  modal(`<div class="adph">Ad break placeholder<br><small>In the app, a short ad would show here every few levels.</small></div><div class="acts"><button class="b-main" id="mGo" disabled>Continue in 3</button></div>`);
+  let t=3;const b=$("mGo");const iv=setInterval(()=>{t--;if(t>0)b.textContent="Continue in "+t;else{clearInterval(iv);b.disabled=false;b.textContent="Continue"}},1000);
+  b.onclick=()=>{closeModal();next()};
+}
+function rewarded(label,done){
+  modal(`<div class="adph">Rewarded ad placeholder<br><small>The player chose to watch an ad. They get their reward when it ends.</small></div><div class="acts"><button class="b-main" id="mGo">${label}</button></div>`);
+  $("mGo").onclick=()=>{closeModal();done()};
+}
+function buyPrompt(k){
+  const T=TOOLS[k],afford=save.spools>=T.price;
+  modal(`<div style="width:64px;margin:0 auto 8px">${ICONS[k]}</div><h3>Out of ${T.many}</h3><p>${T.desc}</p><div class="acts"><button class="b-main" id="mBuy" ${afford?"":"disabled"}>Buy 1 for ${T.price} spools</button><button class="b-alt" id="mAd">Watch an ad for 1 free</button><button class="b-alt" id="mNo">Not now</button></div><p style="margin:14px 0 0">You have ${save.spools} spools.</p>`);
+  $("mBuy").onclick=()=>{if(save.spools<T.price)return;save.spools-=T.price;save.tools[k]=(save.tools[k]||0)+1;persist();closeModal();sTool();renderAll()};
+  $("mAd").onclick=()=>{closeModal();rewarded(`Get 1 ${T.name.toLowerCase()}`,()=>{save.tools[k]=(save.tools[k]||0)+1;persist();renderAll()})};
+  $("mNo").onclick=closeModal;
+}
+function shop(){
+  const rows=Object.keys(TOOLS).map(k=>{const T=TOOLS[k];return `<div class="srow">${ICONS[k]}<div><b>${T.name} <span style="color:var(--soft)">x${save.tools[k]||0}</span></b><small>${T.desc}</small></div><button data-buy="${k}" ${save.spools>=T.price?"":"disabled"}>${SPOOL}${T.price}</button></div>`}).join("");
+  modal(`<h3>Sewing kit</h3><p class="spool" style="justify-content:center;display:flex">${spoolHTML(save.spools)} spools</p><div class="shop">${rows}</div><div class="acts"><button class="b-alt" id="mFree">Watch an ad for 10 free spools</button><button class="b-main" id="mDone">Done</button></div>`);
+  document.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>{const k=b.dataset.buy,T=TOOLS[k];if(save.spools<T.price)return;save.spools-=T.price;save.tools[k]=(save.tools[k]||0)+1;persist();sTool();shop();refreshChips()});
+  $("mFree").onclick=()=>{closeModal();rewarded("Collect 10 spools",()=>{save.spools+=10;persist();refreshChips();shop()})};
+  $("mDone").onclick=()=>{closeModal();if(G)renderAll();refreshChips()};
+}
+function shareText(r){return `Patchwork daily quilt #${r.num}\nI stitched ${plural(r.seams,"seam","seams")} with ${DAILY_SCRAPS} scraps (score ${r.score}).\nCan you beat it?`}
+function showDailyResult(r,fresh,stuckEarly){
+  modal(`<h3>${fresh?"Daily quilt done":"Daily quilt #"+r.num}</h3><p>${stuckEarly?"You ran out of room. ":""}${fresh?"Come back tomorrow for a new quilt.":"You've played today's quilt. A new one arrives tomorrow."}</p><div class="big">${plural(r.seams,"seam","seams")}</div>${fresh?`<div class="earn">${SPOOL}+15 spools</div>`:""}<div class="sharebox" id="shareTxt"></div><div class="acts"><button class="b-main" id="mCopy">Copy my result</button><button class="b-alt" id="mHome">Back to menu</button></div>`);
+  $("shareTxt").textContent=shareText(r);
+  $("mCopy").onclick=async()=>{try{await navigator.clipboard.writeText(shareText(r));$("mCopy").textContent="Copied"}catch(e){$("mCopy").textContent="Copy didn't work, select the text above"}};
+  $("mHome").onclick=()=>{closeModal();G=null;snap();show("home")};
+}
+function dailyDone(stuckEarly){
+  const r={num:G.num,seams:G.seams,score:G.score};save.daily[G.num]=r;save.spools+=15;persist();sWin();
+  showDailyResult(r,true,stuckEarly);snap();
+}
+
+/* Purl's room */
+function roomSVG(keys,crop){
+  const has=k=>keys.includes(k);const done=quiltsDone();
+  const lastQ=done>0?THEMES[(done-1)%THEMES.length]:null;
+  let quiltWall="";
+  if(lastQ&&!crop){quiltWall=`<line x1="146" y1="16" x2="218" y2="16" stroke="#8a5a2a" stroke-width="3" stroke-linecap="round"/>`;for(let i=0;i<6;i++){const x=150+(i%3)*22,y=20+Math.floor(i/3)*22;quiltWall+=`<rect x="${x}" y="${y}" width="20" height="20" rx="3" fill="${FAB_HEX[sqFab(lastQ,i)]}" stroke="#fff" stroke-width="1" stroke-dasharray="2 2"/>`}}
+  const P={
+    window:`<g><path d="M18 20 h24 q-8 50 4 98 h-28z" fill="#ff7a5c"/><path d="M126 20 h-24 q8 50 -4 98 h28z" fill="#ff7a5c"/><rect x="34" y="28" width="76" height="80" rx="6" fill="#fff"/><rect x="40" y="34" width="64" height="68" fill="#bfe3ff"/><ellipse cx="62" cy="54" rx="14" ry="6" fill="#fff"/><ellipse cx="74" cy="51" rx="9" ry="6" fill="#fff"/><path d="M72 34 v68 M40 68 h64" stroke="#fff" stroke-width="4"/><rect x="20" y="122" width="104" height="14" rx="7" fill="#f2b632"/><rect x="24" y="134" width="96" height="34" rx="4" fill="#fff" stroke="#e6dccf" stroke-width="2"/></g>`,
+    shelf:`<g><rect x="236" y="44" width="100" height="6" rx="2" fill="#a86b3c"/><rect x="244" y="18" width="9" height="26" fill="#2bb3a3"/><rect x="254" y="22" width="8" height="22" fill="#ff6b5a"/><rect x="263" y="16" width="10" height="28" fill="#f2b632"/><rect x="274" y="24" width="7" height="20" fill="#8a5aa0"/><rect x="292" y="30" width="18" height="14" rx="3" fill="#fff"/><circle cx="318" cy="36" r="8" fill="#ff7a5c"/><path d="M314 32 q4 6 8 0" stroke="#d9483a" fill="none"/></g>`,
+    machine:`<g><rect x="258" y="128" width="88" height="7" rx="2" fill="#a86b3c"/><rect x="264" y="135" width="6" height="62" fill="#a86b3c"/><rect x="334" y="135" width="6" height="62" fill="#a86b3c"/><rect x="270" y="116" width="66" height="12" rx="3" fill="#2bb3a3"/><path d="M276 116 v-26 q0 -6 6 -6 h44 q6 0 6 6 v12 h-10 v14" fill="#2bb3a3"/><rect x="300" y="88" width="20" height="5" rx="2" fill="#f2b632"/><circle cx="334" cy="98" r="7" fill="#f2b632" stroke="#c28d12" stroke-width="2"/><path d="M312 102 v14" stroke="#52627c" stroke-width="2"/></g>`,
+    rug:`<g><ellipse cx="180" cy="222" rx="124" ry="21" fill="#2bb3a3"/><ellipse cx="180" cy="222" rx="98" ry="15" fill="#ff7a5c"/><ellipse cx="180" cy="222" rx="70" ry="9" fill="#f2b632"/></g>`,
+    lamp:`<g><ellipse cx="128" cy="210" rx="14" ry="4" fill="#52627c"/><path d="M128 208 V100" stroke="#52627c" stroke-width="4"/><path d="M112 102 h32 l-6 -26 h-20z" fill="#f2b632"/><ellipse cx="128" cy="110" rx="34" ry="12" fill="rgba(255,226,140,.35)"/></g>`,
+    basket:`<g><circle cx="64" cy="186" r="11" fill="#2bb3a3"/><circle cx="82" cy="182" r="11" fill="#f3a3b8"/><circle cx="98" cy="188" r="10" fill="#f2b632"/><path d="M50 190 h62 l-7 34 h-48z" fill="#c98a4a"/><path d="M54 200 h54 M55 210 h52 M53 190 l6 34 M66 190 l3 34 M80 190 v34 M94 190 l-3 34 M108 190 l-6 34" stroke="#a86b3c" stroke-width="2"/></g>`,
+    bed:`<g><ellipse cx="300" cy="224" rx="44" ry="15" fill="#d9483a"/><ellipse cx="300" cy="218" rx="40" ry="13" fill="#ff7a5c"/><ellipse cx="300" cy="217" rx="30" ry="8" fill="#fff3e6"/></g>`,
+    plant:`<g><path d="M200 140 q-14 -24 -4 -40 q8 18 4 40z" fill="#5a9e5c"/><path d="M204 140 q12 -26 30 -30 q-6 20 -30 30z" fill="#86b884"/><path d="M198 140 q-22 -10 -30 -26 q20 2 30 26z" fill="#86b884"/><path d="M188 140 h28 l-4 28 h-20z" fill="#e07a4f"/></g>`
+  };
+  const order=["window","shelf","machine","rug","lamp","basket","bed","plant"];
+  const vb=crop?(keys[0]==="window"?"10 14 124 158":keys[0]==="shelf"?"226 6 120 54":keys[0]==="machine"?"250 76 104 128":keys[0]==="rug"?"50 196 260 52":keys[0]==="lamp"?"88 66 80 150":keys[0]==="basket"?"40 166 84 64":keys[0]==="bed"?"250 198 100 44":"160 92 84 82"):"0 0 360 250";
+  return `<svg class="roomsvg" viewBox="${vb}" role="img" aria-label="Purl's sewing room"><rect width="360" height="172" fill="#cfe3d6"/><g fill="rgba(255,255,255,.45)">${Array.from({length:40},(_,i)=>`<circle cx="${(i%10)*38+12+(Math.floor(i/10)%2)*19}" cy="${Math.floor(i/10)*42+20}" r="2.2"/>`).join("")}</g><rect y="172" width="360" height="78" fill="#d9a574"/><path d="M0 194 h360 M0 216 h360 M0 238 h360 M60 172 v22 M200 172 v22 M130 194 v22 M290 194 v22 M40 216 v22 M240 216 v22" stroke="rgba(120,70,30,.22)" stroke-width="2"/><rect y="166" width="360" height="8" fill="#fff"/>${quiltWall}${order.filter(has).map(k=>P[k]).join("")}</svg>`;
+}
+const FAB_HEX=["#2bb3a3","#ff7a5c","#f2b632","#3a5a9a","#86b884","#f3a3b8","#8a5aa0","#d9643a","#5cc6c0","#f5d547","#a993d6","#d6424e"];
+function renderRoom(celebrate){
+  const done=quiltsDone(),unlocked=ITEMS.slice(0,done).map(i=>i.k);
+  $("scene").innerHTML=roomSVG(unlocked)+`<div class="kit roomkit" id="roomKit" role="img" aria-label="Purl the kitten"></div>`;mountKits();
+  const th=themeOf(save.level),next=ITEMS[done];
+  $("rSub").textContent=next?`Next: ${next.name}. Finish ${th.name} (${th.sq} of ${LEVELS_PER_QUILT} squares sewn).`:"Purl's room is complete. Keep sewing quilts for bonus spools.";
+  $("items").innerHTML=ITEMS.map((it,i)=>`<div class="item${i<done?"":" locked"}"><i></i><span>${it.name}<small>${i<done?"In the room":"Finish "+THEMES[i].name}</small></span></div>`).join("");
+  let qc="";for(let q=0;q<=Math.min(done,THEMES.length*3);q++){const t=THEMES[q%THEMES.length],nm=q>=THEMES.length?t.name+" encore":t.name,filled=q<done?LEVELS_PER_QUILT:th.sq;qc+=`<div class="qcard">${miniQuilt(t,filled,-1)}<b>${nm}</b><small>${q<done?"Finished":`${filled} of ${LEVELS_PER_QUILT} squares`}</small></div>`}
+  $("qcards").innerHTML=qc;
+  if(celebrate)setTimeout(()=>kitSay("roomKit","I love it!","happy"),500);
+}
+
+/* screens */
+function refreshChips(){$("homeSpools").innerHTML=spoolHTML(save.spools);$("roomSpools").innerHTML=spoolHTML(save.spools)}
+function show(name,celebrate){["home","game","room"].forEach(s=>$(s).hidden=s!==name);refreshChips();if(name==="home")renderHome();if(name==="room")renderRoom(celebrate);window.scrollTo(0,0)}
+function startLevel(n){newLevel(n);show("game");renderAll();snap();setTimeout(()=>kitSay("gameKit",n===1?"Let's sew a quilt!":(themeOf(n).sq===0?"Ooh, new fabric!":"Let's sew!"),"happy"),300)}
+function renderHome(){
+  const th=themeOf(save.level),done=quiltsDone();
+  $("playLabel").textContent="Play level "+save.level;$("playSub").textContent=`${th.name} ${th.sq}/${LEVELS_PER_QUILT}`;
+  $("roomSub").textContent=`${Math.min(done,ITEMS.length)} of ${ITEMS.length} things unlocked`;
+  const d=save.daily[todayNum()];$("dailySub").textContent=d?`Today: ${plural(d.seams,"seam","seams")}`:"Same scraps for everyone";
+  $("sndBtn").textContent=save.sound?"Sound on":"Sound off";
+  let h="";for(let i=0;i<24;i++)h+=`<div class="patch f${(i*5+Math.floor(i/6))%12}"></div>`;$("heroQuilt").innerHTML=h;
+}
+$("playBtn").onclick=()=>startLevel(save.level);
+$("dailyBtn").onclick=()=>{const d=save.daily[todayNum()];if(d)return showDailyResult(d,false);newDaily();show("game");renderAll();snap();setTimeout(()=>kitSay("gameKit","Same scraps for everyone!","happy"),300)};
+$("roomBtn").onclick=()=>show("room");
+$("shopBtn").onclick=shop;
+$("rBack").onclick=()=>show("home");
+$("backBtn").onclick=()=>{G=null;snap();show("home")};
+$("sndBtn").onclick=()=>{save.sound=!save.sound;persist();renderHome()};
+$("resetBtn").onclick=()=>{modal(`<h3>Reset progress?</h3><p>This clears your levels, spools, tools, Purl's room and daily results on this device.</p><div class="acts"><button class="b-main" id="mYes">Reset</button><button class="b-alt" id="mNo">Cancel</button></div>`);$("mYes").onclick=()=>{save={level:1,spools:20,tools:{thimble:3,scissors:1,ripper:1,pin:1},best:0,daily:{},sound:save.sound};persist();closeModal();renderHome();refreshChips()};$("mNo").onclick=closeModal};
+
+/* kitten mascot */
+function kittenSVG(){return `<svg viewBox="0 0 230 175" aria-hidden="true">
+<ellipse cx="82" cy="166" rx="54" ry="6" fill="rgba(36,64,107,.14)"/>
+<g class="yarn"><ellipse cx="160" cy="166" rx="18" ry="4" fill="rgba(36,64,107,.14)"/>
+ <path d="M170 160 q18 6 34 -2 q10 -4 18 2" stroke="#ff6b5a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+ <g class="ball"><circle cx="160" cy="146" r="17" fill="#ff6b5a"/>
+  <path d="M146 140 q14 -10 28 0 M144 149 q16 -8 32 2 M149 158 q11 -5 22 0 M152 132 q-2 14 6 30" stroke="#d9483a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  <circle cx="153" cy="138" r="3" fill="rgba(255,255,255,.5)"/></g></g>
+<g class="body-all">
+ <path class="tail" d="M116 146 C146 148 156 124 146 104" stroke="#f29a4a" stroke-width="13" fill="none" stroke-linecap="round"/>
+ <ellipse cx="82" cy="132" rx="40" ry="33" fill="#f29a4a"/>
+ <ellipse cx="82" cy="140" rx="22" ry="22" fill="#fff3e6"/>
+ <path d="M50 122 q7 4 4 13 M114 122 q-7 4 -4 13 M47 136 q7 3 5 10" stroke="#d97a2a" stroke-width="4" fill="none" stroke-linecap="round"/>
+ <ellipse cx="55" cy="161" rx="14" ry="8" fill="#f29a4a"/><ellipse cx="109" cy="161" rx="14" ry="8" fill="#f29a4a"/>
+ <ellipse cx="70" cy="162" rx="10" ry="7.5" fill="#fff3e6"/>
+ <g class="paw"><ellipse cx="98" cy="160" rx="10" ry="7.5" fill="#fff3e6"/><path d="M94 160 v3 M98 160 v3.5 M102 160 v3" stroke="#e8c9b0" stroke-width="1.5" stroke-linecap="round"/></g>
+ <g class="headg">
+  <path d="M46 62 L54 20 L78 45 Z" fill="#f29a4a"/><path d="M52 55 L56 31 L71 47 Z" fill="#f7a8b8"/>
+  <path d="M118 62 L110 20 L86 45 Z" fill="#f29a4a"/><path d="M112 55 L108 31 L93 47 Z" fill="#f7a8b8"/>
+  <circle cx="82" cy="70" r="39" fill="#f29a4a"/>
+  <path d="M82 34 v9 M71 36 l2 8 M93 36 l-2 8" stroke="#d97a2a" stroke-width="3.6" stroke-linecap="round"/>
+  <ellipse cx="82" cy="87" rx="18" ry="11.5" fill="#fff3e6"/>
+  <g class="eyes">
+   <ellipse cx="66" cy="65" rx="11" ry="12.5" fill="#fff" stroke="#2a2230" stroke-width="1.8"/><ellipse cx="98" cy="65" rx="11" ry="12.5" fill="#fff" stroke="#2a2230" stroke-width="1.8"/>
+   <g class="pupils"><ellipse cx="67.5" cy="67" rx="7.4" ry="8.8" fill="#2a2230"/><ellipse cx="96.5" cy="67" rx="7.4" ry="8.8" fill="#2a2230"/>
+   <circle cx="70.5" cy="63" r="3" fill="#fff"/><circle cx="99.5" cy="63" r="3" fill="#fff"/><circle cx="65.5" cy="70.5" r="1.4" fill="#fff"/><circle cx="94.5" cy="70.5" r="1.4" fill="#fff"/></g>
+  </g>
+  <path class="heyes" d="M57 68 q9 -10 18 0 M89 68 q9 -10 18 0" stroke="#2a2230" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+  <circle cx="54" cy="84" r="6" fill="#ff9fb0" opacity=".65"/><circle cx="110" cy="84" r="6" fill="#ff9fb0" opacity=".65"/>
+  <path d="M78 82 h8 l-4 4.5 z" fill="#e8788f"/>
+  <path class="mouth" d="M82 86.5 q-4 5 -8 2 M82 86.5 q4 5 8 2" stroke="#2a2230" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  <path class="smouth" d="M75 93 q7 -5 14 0" stroke="#2a2230" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  <path class="sweat" d="M114 46 q4 7 0 10 q-4 -3 0 -10z" fill="#7fc4ff"/>
+  <path d="M64 88 L42 84 M64 91 L43 94 M100 88 L122 84 M100 91 L121 94" stroke="#b5703a" stroke-width="1.5" stroke-linecap="round"/>
+ </g>
+ <path d="M52 100 q30 15 60 0" stroke="#2bb3a3" stroke-width="7" fill="none" stroke-linecap="round"/>
+ <circle cx="82" cy="111" r="6.5" fill="#fff6e0" stroke="#c58b2a" stroke-width="1.6"/>
+ <circle cx="80" cy="109.5" r="1" fill="#8a5a14"/><circle cx="84" cy="109.5" r="1" fill="#8a5a14"/><circle cx="80" cy="112.5" r="1" fill="#8a5a14"/><circle cx="84" cy="112.5" r="1" fill="#8a5a14"/>
+</g></svg>`}
+const KIT_TAP=["Purr...","Mew!","Yarn!","I'm Purl!","Sew, sew, sew!"];
+function mountKits(){document.querySelectorAll(".kit").forEach(k=>{if(!k.querySelector("svg"))k.insertAdjacentHTML("afterbegin",kittenSVG())})}
+const kitTimers={};
+function kitSay(id,text,mood,ms){const k=$(id);if(!k)return;k.querySelectorAll(".bubble").forEach(b=>b.remove());if(text){const b=document.createElement("div");b.className="bubble";b.textContent=text;k.appendChild(b);setTimeout(()=>b.remove(),1900)}
+ k.classList.remove("happy","sad");void k.offsetWidth;if(mood)k.classList.add(mood);clearTimeout(kitTimers[id]);if(mood&&ms!==0)kitTimers[id]=setTimeout(()=>k.classList.remove(mood),ms||1300)}
+document.addEventListener("click",e=>{const k=e.target.closest(".kit");if(!k||!k.id)return;tone(880,1200,.12,"sine",.05);setTimeout(()=>tone(1200,900,.12,"sine",.05),110);kitSay(k.id,KIT_TAP[Math.floor(Math.random()*KIT_TAP.length)],"happy")});
+mountKits();
+
+if(/[?&]test\b/.test(location.search))window.__pw={get G(){return G},place,fits,save:()=>save,setLevel:n=>{save.level=n;persist()}};
+/* keep an in-progress game through a page refresh */
+function snap(){try{window.claude?.hot?.snapshot?.(()=>G&&G.board&&!G.done?{G}:{})}catch(e){}}
+function boot(d){if(d&&d.G&&d.G.board){G=d.G;show("game");renderAll()}else show("home")}
+try{window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{})}catch(e){show("home")}
+}
+</script>
+</body>
+</html>
